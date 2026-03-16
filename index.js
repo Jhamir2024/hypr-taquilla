@@ -6,12 +6,12 @@ const app = express();
 app.use(cors());
 app.use(express.json());
 
-// Las llaves reales las pondremos como Variables de Entorno en el panel de Render después
+// Las llaves reales las leerá automáticamente de las Variables de Entorno en Render
 const LIVEKIT_API_KEY = process.env.LIVEKIT_API_KEY || "devkey";
 const LIVEKIT_API_SECRET = process.env.LIVEKIT_API_SECRET || "secret";
 
-// Nuestro endpoint /getToken
-app.post('/getToken', (req, res) => {
+// Nuestro endpoint /getToken (¡AQUÍ ESTÁ EL CAMBIO A ASYNC!)
+app.post('/getToken', async (req, res) => {
     const { roomName, participantName, isHost } = req.body;
 
     if (!roomName || !participantName) {
@@ -35,8 +35,8 @@ app.post('/getToken', (req, res) => {
         canPublishData: true,
     });
 
-    // Devolvemos el token a Flutter
-    res.json({ token: at.toJwt() });
+    // Devolvemos el token a Flutter (¡AQUÍ ESTÁ EL AWAIT ESPERANDO LA PROMESA!)
+    res.json({ token: await at.toJwt() });
 });
 
 // Render inyecta su propio puerto automáticamente
